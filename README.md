@@ -1,37 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InfoMate
 
-## Getting Started
+An AI chat app built with Next.js, the Vercel AI SDK, and Mistral AI. Ask it a question and the answer streams in as it's written. Ask about the weather and the model calls a tool, and the app shows live conditions in a card inside the chat.
 
-First, run the development server:
+## How the weather tool works
+
+1. The chat page sends the conversation to `/api/chat`.
+2. The route streams a response from Mistral and gives the model a `displayWeather` tool.
+3. When a question needs the weather, the model calls the tool with a location.
+4. The tool gets current conditions from WeatherAPI.com and returns them as structured data.
+5. The chat shows that data as a weather card with temperature, humidity, wind, pressure, and visibility.
+
+Replies are rendered as Markdown, with syntax highlighting for code.
+
+## Run it locally
+
+You need Node.js 20 or later, a [Mistral API key](https://console.mistral.ai/), and a [WeatherAPI.com key](https://www.weatherapi.com/).
+
+```bash
+git clone https://github.com/patelsaheb1219/next-ai-sdk-app.git
+cd next-ai-sdk-app
+npm ci
+```
+
+Create a file named `.env.local` in the project folder. Git ignores it, so your keys stay private.
+
+```bash
+MISTRAL_API_KEY=your-mistral-key
+WEATHER_API_KEY=your-weatherapi-key
+```
+
+Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000/chat and try "What's the weather in Toronto?"
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it does |
+|---|---|
+| `src/app/api/chat/route.ts` | Chat endpoint: model, system prompt, and streaming |
+| `src/ai/tools.ts` | The weather tool the model can call |
+| `src/app/chat/page.tsx` | Chat page |
+| `src/components/chat/` | Message list and input box |
+| `src/components/weather/weather.tsx` | Weather card |
 
-## Learn More
+To add a tool, define it in `src/ai/tools.ts`, then handle its result in `src/components/chat/ChatMessages.tsx`.
 
-To learn more about Next.js, take a look at the following resources:
+## Built with
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# next-ai-sdk-app
+Next.js 15, React 19, TypeScript, Vercel AI SDK 4, Mistral AI, Zod, and Bootstrap
